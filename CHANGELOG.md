@@ -1,4 +1,13 @@
-# Changelog
+# isotropic-logger-pretty Changelog
+
+## 0.5.1 - 2026-08-23
+
+### Changed
+
+- Recommends `node ^26.7.0` / `npm ^11.19.0`.
+- `repository` now uses npm's preferred object form with explicit `type` and `url` properties rather than the `github:` shorthand. This is package metadata only.
+
+No runtime behavior changed in this release.
 
 ## 0.5.0 - 2026-07-15
 
@@ -62,8 +71,12 @@ This follows from `isotropic-logger` 0.5.0's move from Bunyan to pino. The two p
 
 ### Internal
 
-- Test suite migrated from Mocha to the built-in `node --test` runner; the Babel toolchain and build scripts were removed; source moved from `js/` to `lib/`.
-- `isotropic-dev-dependencies` updated to `~0.4.0`; `isotropic-console` to `~0.4.0`; `isotropic-value-to-source` to `~0.10.0`.
+- Test suite migrated from Mocha to the built-in `node --test` runner.
+- The Babel toolchain and build scripts were removed.
+- The source moved from `js/` to `lib/`.
+- `isotropic-dev-dependencies` bumped to `~0.4.0`.
+- `isotropic-console` bumped to `~0.4.0`.
+- `isotropic-value-to-source` bumped to `~0.10.0`.
 
 ## 0.4.0 - 2025-06-18 *(as `bunyan-stream-isotropic`)*
 
