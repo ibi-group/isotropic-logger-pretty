@@ -18,6 +18,7 @@ Human-readable pretty-printer for [isotropic-logger](https://github.com/ibi-grou
 - **Structured Data**: Renders additional data fields with `isotropic-value-to-source`.
 - **Error Details**: Special handling for error objects, including stack traces.
 - **No Truncation**: Built on [isotropic-console](https://github.com/ibi-group/isotropic-console) so deep objects and long stacks are printed in full.
+- **Command Line**: Reads a log from a file or from another program.
 
 ## Installation
 
@@ -156,6 +157,29 @@ Output:
     }
 }
 ```
+
+## Command Line
+
+A server usually writes its log as JSON. The `isotropic-logger-pretty` command prints it for humans:
+
+```bash
+# The output of a program
+node server.js | npx isotropic-logger-pretty
+
+# A file
+npx isotropic-logger-pretty server.log
+
+# Only warnings and errors
+npx isotropic-logger-pretty --level warn server.log
+
+# New records of a file
+tail -f server.log | npx isotropic-logger-pretty
+```
+
+- With more than one file, they're printed one after the other. The name `-` is the standard input.
+- `--level` or `-l` leaves out records below a level: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, or a number.
+- There are only colors if the output is a terminal. Use the `FORCE_COLOR` environment variable to keep them: `FORCE_COLOR=1 npx isotropic-logger-pretty server.log | less -R`
+- Ctrl+C lets the program that writes the log finish, so its last records are printed too.
 
 ## Migrating from bunyan-stream-isotropic
 

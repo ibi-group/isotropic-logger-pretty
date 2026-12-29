@@ -1,5 +1,8 @@
 {
     "author": "Steven Olmsted <steven.olmsted@ibigroup.com>",
+    "bin": {
+        "isotropic-logger-pretty": "lib/cli.js"
+    },
     "bugs": "https://github.com/ibi-group/isotropic-logger-pretty/issues",
     "dependencies": {
         "isotropic-console": "~0.4.1",
@@ -21,6 +24,7 @@
     ],
     "homepage": "https://github.com/ibi-group/isotropic-logger-pretty",
     "keywords": [
+        "cli",
         "isotropic",
         "isotropic-logger",
         "log-formatter",
