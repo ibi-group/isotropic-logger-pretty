@@ -3,6 +3,7 @@
     "bugs": "https://github.com/ibi-group/isotropic-logger-pretty/issues",
     "dependencies": {
         "isotropic-console": "~0.4.1",
+        "isotropic-error": "~0.14.1",
         "isotropic-make": "~0.14.1",
         "isotropic-value-to-source": "~0.10.1"
     },

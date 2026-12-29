@@ -1,11 +1,12 @@
+import _buffer from 'node:buffer';
 import _chai from 'isotropic-dev-dependencies/lib/chai.js';
 import _LoggerPretty from '../lib/logger-pretty.js';
 import _stream from 'node:stream';
 import _test from 'node:test';
 import _testConsole from 'test-console';
 
-const _capture = records => {
-    const loggerPretty = _LoggerPretty();
+const _capture = (records, config) => {
+    const loggerPretty = _LoggerPretty(config);
 
     return _testConsole.stdout.inspectSync(() => {
         records.forEach(record => {
@@ -111,6 +112,87 @@ _test.describe('_LoggerPretty', () => {
             _chai.expect(match).to.be.an('array');
             _chai.expect(match[1]).to.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} [AP]M$/v);
         });
+    });
+
+    _test.it('should log without colors', () => {
+        _chai.expect(_capture([{
+            level: 30,
+            msg: 'plain'
+        }], {
+            color: false
+        })).to.deep.equal([
+            'INFO: plain\n'
+        ]);
+    });
+
+    _test.it('should leave out records below the level', () => {
+        for (const level of [
+            40,
+            '40',
+            'warn',
+            'WARN'
+        ]) {
+            _chai.expect(_capture([
+                {
+                    level: 30,
+                    msg: 'info'
+                },
+                {
+                    level: 40,
+                    msg: 'warn'
+                },
+                {
+                    level: 60,
+                    msg: 'fatal'
+                },
+                {
+                    msg: 'no level'
+                },
+                'not a record'
+            ], {
+                color: false,
+                level
+            })).to.deep.equal([
+                'WARN: warn\n',
+                'FATAL: fatal\n',
+                'no level\n',
+                '"not a record"\n'
+            ]);
+        }
+
+        _chai.expect(() => _LoggerPretty({
+            level: 'loud'
+        })).to.throw('Unknown level "loud"');
+    });
+
+    _test.it('should not use a message as a format string', () => {
+        _chai.expect(_capture([{
+            msg: '50%s',
+            plantCount: 3
+        }], {
+            color: false
+        })).to.deep.equal([
+            '50%s {\n    plantCount: 3\n}\n'
+        ]);
+    });
+
+    _test.it('should log characters that are split across multiple writes', () => {
+        const loggerPretty = _LoggerPretty({
+            color: false
+        });
+
+        _chai.expect(_testConsole.stdout.inspectSync(() => {
+            for (const byte of _buffer.Buffer.from('{"msg":"Größe €"}\nno line break €')) {
+                loggerPretty.write(_buffer.Buffer.from([
+                    byte
+                ]));
+            }
+
+            loggerPretty.end();
+        })).to.deep.equal([
+            'Größe €\n',
+            'no line break €\n'
+        ]);
     });
 
     _test.it('should log data fields', () => {
@@ -328,6 +410,60 @@ _test.describe('_LoggerPretty', () => {
         _chai.expect(output).to.be.an('array');
         _chai.expect(output).to.deep.equal([
             'this is not valid json\n'
+        ]);
+    });
+
+    _test.it('should pass through a line of JSON that is not an object', () => {
+        const lines = [
+                'null\n',
+                '123\n',
+                'true\n',
+                '"text"\n',
+                '[{"time":0}]\n'
+            ],
+            loggerPretty = _LoggerPretty();
+
+        _chai.expect(_testConsole.stdout.inspectSync(() => {
+            lines.forEach(line => {
+                loggerPretty.write(line);
+            });
+        })).to.deep.equal(lines);
+    });
+
+    _test.it('should log a record without a time or level', () => {
+        const output = _capture([{
+            level: 30,
+            msg: 'no time'
+        }, {
+            msg: 'no level',
+            time: 0
+        }, {
+            a: 1
+        }]);
+
+        _chai.expect(output).to.have.lengthOf(3);
+        _chai.expect(output[0]).to.equal('\u{1b}[36mINFO\u{1b}[39m: \u{1b}[1mno time\u{1b}[22m\n');
+        _chai.expect(output[1]).to.match(/^\[.*? [AP]M\] \u{1b}\[1mno level\u{1b}\[22m\n$/v);
+        _chai.expect(output[2]).to.equal('\u{1b}[1m\u{1b}[22m {\n    a: 1\n}\n');
+    });
+
+    _test.it('should log a time that is not a timestamp as it is', () => {
+        _chai.expect(_capture([
+            '10:30',
+            1.5,
+            null,
+            {
+                a: 1
+            }
+        ].map(time => ({
+            level: 30,
+            msg: 'message',
+            time
+        }))).map(line => line.match(/^\[(.*?)\] /v)[1])).to.deep.equal([
+            '10:30',
+            '1.5',
+            'null',
+            '{"a":1}'
         ]);
     });
 

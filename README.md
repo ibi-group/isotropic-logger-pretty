@@ -59,6 +59,18 @@ try {
 }
 ```
 
+### Options
+
+- **color** (Boolean or `'auto'`, optional): Whether to use colors. With `'auto'`, it depends on the terminal and on the `FORCE_COLOR` and `NO_COLOR` environment variables. Default: `true`
+- **level** (Number or String, optional): Records below this level are left out, for example `'warn'` or `40`. By default, every record is printed.
+
+```javascript
+_logger.outputStream = _LoggerPretty({
+    color: 'auto',
+    level: 'warn'
+});
+```
+
 ## Output Format
 
 The formatter produces log entries with the following shape:
@@ -102,6 +114,16 @@ Each log level is displayed with a different color for better visibility:
 - `FATAL`: Inverse (reversed foreground and background)
 
 Custom (unrecognized) log levels are displayed in bold as `LVL <number>`.
+
+## Lines from Other Sources
+
+Everything that is written to the stream is printed, even if it didn't come from isotropic-logger:
+
+- A line that isn't a JSON object is printed as it is.
+- A record without a `time` or `level` is printed without that part.
+- A `time` that isn't a timestamp is printed as it is.
+
+The `level` option doesn't leave out lines and records without a level.
 
 ## Data Field Serialization
 
