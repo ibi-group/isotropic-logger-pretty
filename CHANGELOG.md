@@ -1,5 +1,41 @@
 # isotropic-logger-pretty Changelog
 
+## 0.6.0 - 2026-12-29
+
+### Added
+
+**A command for reading logs.** A server usually writes its log as JSON. The `isotropic-logger-pretty` command prints it for humans:
+
+```bash
+# The output of a program
+node server.js | npx isotropic-logger-pretty
+
+# Only the warnings and errors in a file
+npx isotropic-logger-pretty --level warn server.log
+```
+
+**The `level` option** leaves out records below a level, such as `'warn'` or `40`.
+
+**The `color` option** turns colors on or off. With `'auto'`, it depends on the terminal and on the `FORCE_COLOR` and `NO_COLOR` environment variables. The default is `true`, as before.
+
+### Fixed
+
+**A log from another program doesn't cause a crash.** A JSON line without a `time`, or one that isn't an object, such as `null`, threw an error. Now a missing `time` or `level` is left out, a `time` that isn't a timestamp is printed as it is, and so is a line that isn't an object.
+
+- Characters like `ö` or `€` were sometimes garbled when another stream was piped into this one.
+- When the output was read slowly, everything was kept in memory. The stream waits now.
+- A `%s` in the message of a record without a `time` and `level` was replaced with the other fields.
+
+### Changed
+
+- Depends on `isotropic-error`.
+- Fixed the license link in the README. It pointed to a file that doesn't exist.
+- Recommends `node ^26.15.1` / `npm ^11.21.3`.
+
+### Internal
+
+- The `lint` script includes `package.json`.
+
 ## 0.5.1 - 2026-08-23
 
 ### Changed
