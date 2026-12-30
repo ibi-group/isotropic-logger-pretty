@@ -1,7 +1,7 @@
 # isotropic-logger-pretty
 
 [![npm version](https://img.shields.io/npm/v/isotropic-logger-pretty.svg)](https://www.npmjs.com/package/isotropic-logger-pretty)
-[![License](https://img.shields.io/npm/l/isotropic-logger-pretty.svg)](https://github.com/ibi-group/isotropic-logger-pretty/blob/main/LICENSE)
+[![License](https://img.shields.io/npm/l/isotropic-logger-pretty.svg)](https://github.com/ibi-group/isotropic-logger-pretty/blob/main/LICENSE.md)
 ![](https://img.shields.io/badge/tests-passing-brightgreen.svg)
 ![](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)
 
@@ -18,6 +18,7 @@ Human-readable pretty-printer for [isotropic-logger](https://github.com/ibi-grou
 - **Structured Data**: Renders additional data fields with `isotropic-value-to-source`.
 - **Error Details**: Special handling for error objects, including stack traces.
 - **No Truncation**: Built on [isotropic-console](https://github.com/ibi-group/isotropic-console) so deep objects and long stacks are printed in full.
+- **Command Line**: Reads a log from a file or from another program.
 
 ## Installation
 
@@ -57,6 +58,18 @@ try {
         error
     }, 'Operation failed');
 }
+```
+
+### Options
+
+- **color** (Boolean or `'auto'`, optional): Whether to use colors. With `'auto'`, it depends on the terminal and on the `FORCE_COLOR` and `NO_COLOR` environment variables. Default: `true`
+- **level** (Number or String, optional): Records below this level are left out, for example `'warn'` or `40`. By default, every record is printed.
+
+```javascript
+_logger.outputStream = _LoggerPretty({
+    color: 'auto',
+    level: 'warn'
+});
 ```
 
 ## Output Format
@@ -103,6 +116,16 @@ Each log level is displayed with a different color for better visibility:
 
 Custom (unrecognized) log levels are displayed in bold as `LVL <number>`.
 
+## Lines from Other Sources
+
+Everything that is written to the stream is printed, even if it didn't come from isotropic-logger:
+
+- A line that isn't a JSON object is printed as it is.
+- A record without a `time` or `level` is printed without that part.
+- A `time` that isn't a timestamp is printed as it is.
+
+The `level` option doesn't leave out lines and records without a level.
+
 ## Data Field Serialization
 
 Additional data fields are formatted with `isotropic-value-to-source` for consistent, readable output:
@@ -134,6 +157,29 @@ Output:
     }
 }
 ```
+
+## Command Line
+
+A server usually writes its log as JSON. The `isotropic-logger-pretty` command prints it for humans:
+
+```bash
+# The output of a program
+node server.js | npx isotropic-logger-pretty
+
+# A file
+npx isotropic-logger-pretty server.log
+
+# Only warnings and errors
+npx isotropic-logger-pretty --level warn server.log
+
+# New records of a file
+tail -f server.log | npx isotropic-logger-pretty
+```
+
+- With more than one file, they're printed one after the other. The name `-` is the standard input.
+- `--level` or `-l` leaves out records below a level: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, or a number.
+- There are only colors if the output is a terminal. Use the `FORCE_COLOR` environment variable to keep them: `FORCE_COLOR=1 npx isotropic-logger-pretty server.log | less -R`
+- Ctrl+C lets the program that writes the log finish, so its last records are printed too.
 
 ## Migrating from bunyan-stream-isotropic
 
